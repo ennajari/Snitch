@@ -33,7 +33,7 @@ def test_validate_strict(target: Path) -> None:
 
 def test_bin_runs_the_engine_cli() -> None:
     proc = subprocess.run(
-        [str(PLUGIN / "bin" / "snitch"), "--help"],
+        [str(PLUGIN / "scripts" / "snitch"), "--help"],
         env={**os.environ, "SNITCH_ENGINE": str(ROOT)},
         capture_output=True,
         text=True,
@@ -43,7 +43,7 @@ def test_bin_runs_the_engine_cli() -> None:
     assert proc.returncode == 0, proc.stderr
     assert "diff" in proc.stdout
     assert "check" in proc.stdout
-    # added after the first build: fails if bin/snitch runs a stale copy of the engine
+    # added after the first build: fails if scripts/snitch runs a stale copy of the engine
     assert "hook" in proc.stdout
 
 
@@ -75,7 +75,7 @@ def test_bin_takes_engine_and_mode_from_eval_variables(tmp_path: Path) -> None:
         "CLAUDE_PLUGIN_DATA": str(tmp_path / "data"),
     }
     proc = subprocess.run(
-        [str(PLUGIN / "bin" / "snitch"), "hook", "pre-tool"],
+        [str(PLUGIN / "scripts" / "snitch"), "hook", "pre-tool"],
         input=json.dumps(payload),
         env=env,
         cwd=tmp_path,

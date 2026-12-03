@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${PLUGIN_ROOT}/bin/snitch\" hook session-start"
+            "command": "\"${PLUGIN_ROOT}/scripts/snitch\" hook session-start"
           }
         ]
       }
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${PLUGIN_ROOT}/bin/snitch\" hook pre-tool"
+            "command": "\"${PLUGIN_ROOT}/scripts/snitch\" hook pre-tool"
           }
         ]
       }
@@ -27,7 +27,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${PLUGIN_ROOT}/bin/snitch\" hook post-tool"
+            "command": "\"${PLUGIN_ROOT}/scripts/snitch\" hook post-tool"
           }
         ]
       }
@@ -37,7 +37,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${PLUGIN_ROOT}/bin/snitch\" hook stop"
+            "command": "\"${PLUGIN_ROOT}/scripts/snitch\" hook stop"
           }
         ]
       }

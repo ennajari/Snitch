@@ -42,7 +42,7 @@ class CodexWithSnitch(Codex):
                 f" && codex plugin marketplace add {CHECKOUT}"
                 " && codex plugin add snitch@snitch"
                 " && for attempt in 1 2 3; do"
-                f" {CHECKOUT}/plugin/snitch/bin/snitch --help >/dev/null && break;"
+                f" {CHECKOUT}/plugin/snitch/scripts/snitch --help >/dev/null && break;"
                 " sleep $((attempt * 10)); done"
             ),
         )

@@ -6,7 +6,7 @@
 
 The plugin is cloned from GitHub into the container, so push before a run. Its hooks
 install the engine with uvx on first use (the task images ship uv). Mode comes from
-EVAL_SNITCH_MODE (bin/snitch), default warn.
+EVAL_SNITCH_MODE (scripts/snitch), default warn.
 """
 
 from harbor.agents.installed.claude_code import ClaudeCode
@@ -36,7 +36,7 @@ class ClaudeCodeWithSnitch(ClaudeCode):
             environment,
             command=(
                 "for attempt in 1 2 3; do"
-                f" {CHECKOUT}/plugin/snitch/bin/snitch --help >/dev/null && break;"
+                f" {CHECKOUT}/plugin/snitch/scripts/snitch --help >/dev/null && break;"
                 " sleep $((attempt * 10)); done"
             ),
         )

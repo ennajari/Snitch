@@ -2,7 +2,7 @@
   "mcpServers": {
     "snitch": {
       "type": "stdio",
-      "command": "./bin/snitch",
+      "command": "./scripts/snitch",
       "cwd": "./",
       "args": [
         "mcp"

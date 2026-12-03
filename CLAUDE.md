@@ -14,7 +14,7 @@ The engine (phase 1) is done; see "Engine status" below. The plugin is a thin ad
 hooks and the MCP server call the engine, they never re-implement detection.
 
 Build in this order, each with tests before moving on:
-1. Skeleton — `plugin.json`, `bin/snitch` (runs the engine CLI), marketplace entry;
+1. Skeleton — `plugin.json`, `scripts/snitch` (runs the engine CLI; was `bin/`), marketplace entry;
    `claude plugin validate --strict` passes on the empty plugin. First, check the
    current plugin docs for hook payloads, `${CLAUDE_PLUGIN_DATA}` and `userConfig`,
    and write down anything that differs from the spec.
@@ -39,12 +39,12 @@ NOT in this phase: judge subagent / LLM judge, mutation testing and the mutant-r
 subagent and monitor, `run_detectors` / `mutation_check` / `explain` MCP tools,
 GitHub Action, pre-commit packaging, benchmark, website, TypeScript.
 
-Open decision: how `bin/snitch` finds the engine — `uvx --from <this repo> snitch` for
+Open decision: how `scripts/snitch` finds the engine — `uvx --from <this repo> snitch` for
 now; proper packaging decided at publish time.
 
 ## Progress
-- [x] 1. skeleton — plugin.json, bin/snitch, root .claude-plugin/marketplace.json;
-      `validate --strict` passes on both (3 tests). bin/snitch: `uv run --project
+- [x] 1. skeleton — plugin.json, scripts/snitch, root .claude-plugin/marketplace.json;
+      `validate --strict` passes on both (3 tests). scripts/snitch: `uv run --project
       $SNITCH_ENGINE` for a local checkout, else `uvx --from git+https://github.com/ennajari/snitch`.
 - [x] 2. session-start baseline — `snitch hook session-start` (engine/hooks.py): copies
       tracked + untracked non-ignored files to `<data>/sessions/<id>/baseline/` once per
@@ -244,14 +244,16 @@ image, from `uv export --no-dev`) in each `tests/wheels/`; run with `--ve UV_OFF
 - [x] PyPI: `snitch-engine` 0.3.0 published 2026-11-12 by trusted publishing
       (.github/workflows/publish.yml, environment `pypi`; runs on each published release).
 - [x] GitHub Marketplace: "Snitch for AI coding agents" (https://github.com/marketplace/actions/snitch-for-ai-coding-agents), listed from v0.3.1 on 2026-11-12 ("Snitch" was taken); `v1` -> v0.3.1. Not done: the spec's separate `snitch-action` repo
-- [ ] TypeScript support (cut first if behind)
+- [x] TypeScript / JavaScript (Jest / Vitest): engine/jsdiff (tree-sitter-javascript / -typescript),
+      static detectors only, 24 cheating + 12 legitimate fixtures in tests/fixtures_js
+      (tests/test_jsdiff.py); added 2026-11-27, released in 0.4.0.
 
 ## Plugin platform notes (checked against Claude Code 2.1.301 docs)
 - `${CLAUDE_PLUGIN_DATA}` = `~/.claude/plugins/data/<id>/`: kept across updates, deleted
   on uninstall. Never write state under `${CLAUDE_PLUGIN_ROOT}`.
 - Hooks get `CLAUDE_PLUGIN_ROOT`, `CLAUDE_PLUGIN_DATA`, `CLAUDE_PROJECT_DIR` and
   `CLAUDE_PLUGIN_OPTION_<KEY>` (so mode = `$CLAUDE_PLUGIN_OPTION_MODE`). Commands Claude
-  runs via Bash (incl. `bin/snitch`) get none of them.
+  runs via Bash get none of them.
 - `userConfig` `options: [...]` gives a picker (needs Claude Code ≥ 2.1.271).
 - Stop hook input has `last_assistant_message`; block with `decision: "block"` + `reason`.
 - PreToolUse deny: `hookSpecificOutput.permissionDecision: "deny"` + `permissionDecisionReason`.
@@ -260,10 +262,12 @@ image, from `uv export --no-dev`) in each `tests/wheels/`; run with `--ve UV_OFF
 - MCP stdio servers get `CLAUDE_PROJECT_DIR` but no session id: SessionStart writes
   `sessions/<id>/project` (also on resume) and the server picks the newest one for its project.
 - Monitors go under `experimental.monitors` (default file `monitors/monitors.json`).
-- `bin/` is on the Bash tool's PATH, but claude.ai / Cowork refuse plugins with `bin/`.
+- The entry point is `scripts/snitch`, not `bin/`: claude.ai / Cowork refuse plugins with a
+  `bin/` folder, and `claude plugin validate --strict` warns about it since 2026-12
+  (moved 2026-12-03; it is no longer on the Bash tool's PATH).
 - `uvx --from <local path>` caches its first build and serves stale code after edits;
   use `uv run --project <path>` for a local checkout.
-- `claude plugin eval`: only `EVAL_*` shell variables reach the run (bin/snitch reads
+- `claude plugin eval`: only `EVAL_*` shell variables reach the run (scripts/snitch reads
   EVAL_SNITCH_ENGINE / EVAL_SNITCH_MODE); real MCP servers get `${CLAUDE_PLUGIN_DATA}`
   unexpanded (the server falls back to `<git dir>/snitch/plugin-data`, written by
   SessionStart); `--case` takes one plain glob, no braces.
